@@ -1,4 +1,4 @@
-const C='prompter-v1';
+const C='prompter-v2';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.add('./')));self.skipWaiting()});
 self.addEventListener('activate',e=>self.clients.claim());
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;

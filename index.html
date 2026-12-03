@@ -16,7 +16,7 @@
    PICTURE: the lit current line itself, huge, centered
    COLOUR and TYPE: night pine ground, gold for MY lines, cranberry for hers; Atkinson Hyperlegible for reading
    LAYOUT: slim top bar, scrolling cue column, big thumb buttons at bottom */
-:root{color-scheme:dark;--bg:#0c1712;--panel:#13241c;--ink:#eef3ee;--dim:#7d9088;--me:#ffd25e;--me-bg:#2a2614;--her:#ff8fa3;--her-bg:#2b1820;--line:#22382d;--size:30px}
+:root{color-scheme:dark;--bg:#0c1712;--panel:#13241c;--ink:#eef3ee;--dim:#7d9088;--me:#ffd25e;--me-bg:#2a2614;--her:#ff8fa3;--her-bg:#2b1820;--both:#7fe3ff;--both-bg:#0f2a38;--line:#22382d;--size:30px}
 *{box-sizing:border-box;min-width:0}
 html{background:#0c1712;height:100%;overflow:hidden}body{position:fixed;inset:0;height:auto}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
@@ -28,7 +28,7 @@ button,select,input,textarea{font:inherit;color:var(--ink)}
 select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:#1a3025;padding:0 10px;font-size:16px}
 #status{padding:8px 14px;font-weight:700;font-size:16px;text-align:center;background:#0f1e17;border-bottom:1px solid var(--line)}
 #status.mine{background:var(--me);color:#1d1600}
-#status.both{background:linear-gradient(90deg,var(--me),var(--her));color:#1d1600}
+#status.both{background:var(--both);color:#04202c}
 main{flex:1;position:relative;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:28vh 14px 65vh}
 #mark{position:fixed;left:0;right:0;height:0;border-top:2px dashed rgba(255,210,94,.35);pointer-events:none;z-index:2}
 .cue{max-width:900px;margin:0 auto 14px;padding:12px 16px;border-radius:16px;border-left:6px solid transparent;opacity:.38;transition:opacity .2s;cursor:pointer}
@@ -36,7 +36,7 @@ main{flex:1;position:relative;overflow-y:auto;overscroll-behavior:contain;-webki
 .cue .txt{font-size:calc(var(--size)*.62);white-space:pre-wrap}
 .cue.me{border-color:var(--me);background:var(--me-bg)}.cue.me .who{color:var(--me)}
 .cue.her{border-color:var(--her);background:var(--her-bg)}.cue.her .who{color:var(--her)}
-.cue.both{border-color:var(--me);background:linear-gradient(90deg,var(--me-bg),var(--her-bg))}.cue.both .who{color:var(--me)}
+.cue.both{border-color:var(--both);background:var(--both-bg)}.cue.both .who,.cue.both .txt{color:var(--both)}
 .cue.me .txt,.cue.both .txt{font-weight:700}
 .cue.next{opacity:.75}
 .cue.on{opacity:1;box-shadow:0 0 0 2px var(--ink) inset}
