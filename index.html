@@ -66,6 +66,12 @@ textarea{flex:1;min-height:50vh;width:100%;border-radius:12px;border:1px solid v
 .danger{color:#ffb0b0!important}
 .cue,.sec{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .hint{font-size:13px;color:var(--dim);text-align:center;margin:0 auto 16px;max-width:900px}
+.cue.act{opacity:.85;border:2px dashed #cfe0d6;border-left-width:6px;background:#1a2a22}
+.cue.act .who{color:#ffb35c;font-size:14px}.cue.act .txt{font-style:normal;font-weight:700;color:#fff;font-size:calc(var(--size)*.72)}
+.cue.exit{opacity:1;border:0;border-left:8px solid #fff;background:#e8562f}
+.cue.exit .who{color:#fff;font-size:16px;letter-spacing:.04em}.cue.exit .txt{color:#fff;font-size:calc(var(--size)*.78)}
+.cue.act.on{box-shadow:0 0 0 3px #fff inset}
+#status.act{background:#ffb35c;color:#2a1600}#status.exit{background:#e8562f;color:#fff}
 @media(prefers-reduced-motion:reduce){.cue{transition:none}}
 </style>
 </head>
@@ -282,6 +288,7 @@ function parse(t){
   }
 }
 const isMe=it=>it.who&&me&&it.who.toLowerCase()===me.toLowerCase();
+const act=t=>/hosts exit/i.test(t)?{label:'EXIT THE STAGE NOW',exit:true}:/dance/i.test(t)?{label:'DANCE · STAY OFF STAGE',exit:true}:/enter|rush|return/i.test(t)?{label:'ENTER / ACTION',exit:false}:/wait|freeze|look at/i.test(t)?{label:'PAUSE · AUDIENCE',exit:false}:/audience/i.test(t)?{label:'AUDIENCE SAYS',exit:false}:{label:'ACTION',exit:false};
 const kind=it=>!it.who?'note':BOTH.test(it.who)?'both':isMe(it)?'me':'her';
 function render(){
   $('me').innerHTML=speakers.map(s=>`<option ${me&&s.toLowerCase()===me.toLowerCase()?'selected':''}>${esc(s)}</option>`).join('');
@@ -289,7 +296,7 @@ function render(){
   $('list').innerHTML='<p class="hint">Scroll to read · the line on the gold dashed mark is lit · press and hold a line to edit it</p>'+items.map((it,i)=>{
     if(it.k==='sec')return `<div class="sec" data-i="${i}">${esc(it.t)}</div>`;
     const k=kind(it);
-    if(k==='note')return `<div class="cue" data-i="${i}"><div class="txt note">${fmt(it.t)}</div></div>`;
+    if(k==='note'){const a=act(it.t);return `<div class="cue act ${a.exit?'exit':''}" data-i="${i}"><div class="who">${a.label}</div><div class="txt">${esc(it.t.replace(/^\[|\]$/g,''))}</div></div>`}
     const label=k==='me'?'YOU':k==='both'?'BOTH OF YOU':esc(it.who);
     return `<div class="cue ${k}" data-i="${i}"><div class="who">${label}</div><div class="txt">${fmt(it.t)}</div></div>`;
   }).join('');
@@ -302,11 +309,11 @@ function go(i,smooth=true){
   const el=document.querySelector(`[data-i="${idx}"]`);
   if(el&&smooth!=='keep'){const m=$('list');m.scrollTo({top:el.offsetTop-m.clientHeight*.3+18,behavior:smooth?'smooth':'auto'})}
   const it=items[idx]||{},k=it.k==='cue'?kind(it):'sec',st=$('status');
-  st.className=k==='me'?'mine':k==='both'?'both':'';
+  st.className=k==='me'?'mine':k==='both'?'both':k==='note'?(act(it.t).exit?'exit':'act'):'';
   if(k==='me')st.textContent='▶ YOUR LINE';
   else if(k==='both')st.textContent='▶ SAY IT TOGETHER';
   else{let n=0,found=false;for(let j=idx+1;j<items.length;j++){if(items[j].k!=='cue'||kind(items[j])==='note')continue;n++;const kj=kind(items[j]);if(kj==='me'||kj==='both'){found=true;break}}
-    const who=it.k==='sec'?'New segment: '+it.t:k==='note'?'Stage note':it.who+' is speaking';
+    const who=it.k==='sec'?'New segment: '+it.t:k==='note'?act(it.t).label:it.who+' is speaking';
     st.textContent=who+(found?(n===1?' · you’re next':` · you’re up in ${n}`):' · no more lines for you');}
 }
 function load(t){src=t;store.set('src',t);parse(src);render()}
