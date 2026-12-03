@@ -43,7 +43,7 @@ main{flex:1;position:relative;overflow-y:auto;overscroll-behavior:contain;-webki
 .cue.me .txt,.cue.both .txt{font-size:var(--size)}
 .cue.her .txt{font-size:calc(var(--size)*.8)}
 .note{font-style:italic;color:var(--dim)}
-.sec{max-width:900px;margin:26px auto 12px;font:700 15px/1.2 Fraunces,serif;color:var(--dim);border-bottom:1px solid var(--line);padding-bottom:6px;cursor:pointer}
+.sec{max-width:900px;margin:34px auto 14px;font:700 20px/1.2 Fraunces,serif;color:#fff;border-bottom:2px solid var(--me);padding-bottom:6px;cursor:pointer}
 .sec.on{color:var(--ink)}
 nav{display:grid;grid-template-columns:1fr 2fr;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
 nav .btn{min-height:56px;font-size:20px;font-weight:700}
@@ -71,7 +71,9 @@ textarea{flex:1;min-height:50vh;width:100%;border-radius:12px;border:1px solid v
 .cue.exit{opacity:1;border:0;border-left:8px solid #fff;background:#e8562f}
 .cue.exit .who{color:#fff;font-size:16px;letter-spacing:.04em}.cue.exit .txt{color:#fff;font-size:calc(var(--size)*.78)}
 .cue.act.on{box-shadow:0 0 0 3px #fff inset}
-#status.act{background:#ffb35c;color:#2a1600}#status.exit{background:#e8562f;color:#fff}
+#status.act.do{background:#c9a7ff;color:#1e0d3a}#status.act.aud{background:#c6f05a;color:#1b2600}
+.cue.do{border-color:#c9a7ff;background:#1f1a2e}.cue.do .who,.cue.do .txt{color:#c9a7ff}
+.cue.aud{border-color:#c6f05a;background:#1c2612}.cue.aud .who,.cue.aud .txt{color:#c6f05a}#status.exit{background:#e8562f;color:#fff}
 @media(prefers-reduced-motion:reduce){.cue{transition:none}}
 </style>
 </head>
@@ -288,7 +290,7 @@ function parse(t){
   }
 }
 const isMe=it=>it.who&&me&&it.who.toLowerCase()===me.toLowerCase();
-const act=t=>/hosts exit/i.test(t)?{label:'EXIT THE STAGE NOW',exit:true}:/dance/i.test(t)?{label:'DANCE · STAY OFF STAGE',exit:true}:/enter|rush|return/i.test(t)?{label:'ENTER / ACTION',exit:false}:/wait|freeze|look at/i.test(t)?{label:'PAUSE · AUDIENCE',exit:false}:/audience/i.test(t)?{label:'AUDIENCE SAYS',exit:false}:{label:'ACTION',exit:false};
+const act=t=>/hosts exit/i.test(t)?{label:'EXIT THE STAGE NOW',exit:true}:/dance/i.test(t)?{label:'DANCE · STAY OFF STAGE',exit:true}:/audience|wait|freeze|look at|raised/i.test(t)?{label:/^\[audience/i.test(t)?'AUDIENCE SAYS':'PAUSE FOR THE AUDIENCE',c:'aud'}:/^\[(error|door|mischievous|mysterious|train|toy|closing|countdown|growing)|sound|lights? (change|turn|slowly)/i.test(t)?{label:'SOUND & LIGHTS · tech team',c:'do'}:/enter|rush|return/i.test(t)?{label:'ENTER / DO THIS',c:'do'}:{label:'DO THIS',c:'do'};
 const kind=it=>!it.who?'note':BOTH.test(it.who)?'both':isMe(it)?'me':'her';
 function render(){
   $('me').innerHTML=speakers.map(s=>`<option ${me&&s.toLowerCase()===me.toLowerCase()?'selected':''}>${esc(s)}</option>`).join('');
@@ -296,7 +298,7 @@ function render(){
   $('list').innerHTML='<p class="hint">Scroll to read · the line on the gold dashed mark is lit · press and hold a line to edit it</p>'+items.map((it,i)=>{
     if(it.k==='sec')return `<div class="sec" data-i="${i}">${esc(it.t)}</div>`;
     const k=kind(it);
-    if(k==='note'){const a=act(it.t);return `<div class="cue act ${a.exit?'exit':''}" data-i="${i}"><div class="who">${a.label}</div><div class="txt">${esc(it.t.replace(/^\[|\]$/g,''))}</div></div>`}
+    if(k==='note'){const a=act(it.t);return `<div class="cue act ${a.exit?'exit':a.c}" data-i="${i}"><div class="who">${a.label}</div><div class="txt">${esc(it.t.replace(/^\[|\]$/g,''))}</div></div>`}
     const label=k==='me'?'YOU':k==='both'?'BOTH OF YOU':esc(it.who);
     return `<div class="cue ${k}" data-i="${i}"><div class="who">${label}</div><div class="txt">${fmt(it.t)}</div></div>`;
   }).join('');
@@ -309,7 +311,7 @@ function go(i,smooth=true){
   const el=document.querySelector(`[data-i="${idx}"]`);
   if(el&&smooth!=='keep'){const m=$('list');m.scrollTo({top:el.offsetTop-m.clientHeight*.3+18,behavior:smooth?'smooth':'auto'})}
   const it=items[idx]||{},k=it.k==='cue'?kind(it):'sec',st=$('status');
-  st.className=k==='me'?'mine':k==='both'?'both':k==='note'?(act(it.t).exit?'exit':'act'):'';
+  st.className=k==='me'?'mine':k==='both'?'both':k==='note'?(act(it.t).exit?'exit':'act '+act(it.t).c):'';
   if(k==='me')st.textContent='▶ YOUR LINE';
   else if(k==='both')st.textContent='▶ SAY IT TOGETHER';
   else{let n=0,found=false;for(let j=idx+1;j<items.length;j++){if(items[j].k!=='cue'||kind(items[j])==='note')continue;n++;const kj=kind(items[j]);if(kj==='me'||kj==='both'){found=true;break}}
