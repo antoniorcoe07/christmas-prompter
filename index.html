@@ -21,7 +21,8 @@
 html{background:#0c1712;height:100%;overflow:hidden}body{position:fixed;inset:0;height:auto}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
 header{flex:none;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
-h1{font:700 19px/1.1 Fraunces,serif;margin:0 auto 0 0;color:var(--me)}
+h1{font:700 19px/1.1 Fraunces,serif;margin:0;color:var(--me);flex-basis:100%}
+header select{flex:1;max-width:220px}
 button,select,input,textarea{font:inherit;color:var(--ink)}
 .btn{min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#1a3025;cursor:pointer}
 .btn:focus-visible,select:focus-visible{outline:3px solid var(--me);outline-offset:2px}
@@ -59,6 +60,13 @@ nav .btn{min-height:56px;font-size:20px;font-weight:700}
 textarea{flex:1;min-height:50vh;width:100%;border-radius:12px;border:1px solid var(--line);background:#0f1e17;padding:12px;font-size:16px;line-height:1.5}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row .btn{flex:1}
 .sample{font-size:13px;color:var(--dim);text-align:center;margin:0 auto 20px;max-width:900px}
+#opts{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:6}#opts.open{display:flex}
+#opts .box{width:100%;max-width:700px;margin:0 auto;background:var(--panel);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;border-top:2px solid var(--me)}#opts h3{margin:0;font:700 18px Fraunces,serif;color:var(--me)}
+.tog{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:12px;background:#0f1e17;font-size:15px;color:var(--dim);cursor:pointer}.tog b{color:var(--ink);font-size:17px}.tog input{width:26px;height:26px;flex:none;accent-color:var(--me);margin:2px 0 0}
+body.hideTech .cue.tech{display:none}
+body.prac .cue.me:not(.rev) .txt,body.prac .cue.both:not(.rev) .txt{filter:blur(9px)}
+body.prac .cue.me:not(.rev) .who::after,body.prac .cue.both:not(.rev) .who::after{content:' · tap to check';font-weight:400}
+#lockTag{display:none;font-size:12px;font-weight:700;background:#e8562f;color:#fff;border-radius:8px;padding:2px 8px}body.locked #lockTag{display:inline-block}
 #sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:6}
 #sheet.open{display:flex}
 #sheet .box{width:100%;max-width:700px;margin:0 auto;background:var(--panel);border-radius:18px 18px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;border-top:2px solid var(--me)}
@@ -82,12 +90,12 @@ textarea{flex:1;min-height:50vh;width:100%;border-radius:12px;border:1px solid v
 </head>
 <body>
 <header>
-  <h1>Lights, Camera, Christmas!</h1>
-  <label for="me" style="font-size:14px;color:var(--dim)">I'm</label>
+  <h1>Lights, Camera, Christmas! <span id="lockTag">LOCKED</span></h1>
+  <label for="me" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">I'm</label>
   <select id="me" aria-label="Which host am I"></select>
   <button class="btn" id="smaller" aria-label="Smaller text">A−</button>
   <button class="btn" id="bigger" aria-label="Bigger text">A+</button>
-  <button class="btn" id="openEdit">Script</button>
+  <button class="btn" id="openOpts">Options</button>
 </header>
 
 <nav id="jump" aria-label="Jump to section"></nav>
@@ -105,6 +113,13 @@ textarea{flex:1;min-height:50vh;width:100%;border-radius:12px;border:1px solid v
     <button class="btn" id="save" style="background:var(--me);color:#1d1600;border-color:var(--me);font-weight:700">Save script</button>
   </div>
 </section>
+<section id="opts" aria-label="Options"><div class="box">
+  <h3>Options</h3>
+  <label class="tog"><input type="checkbox" id="oLock"><span><b>Show lock</b><br>Turns off press-and-hold editing so nothing opens by accident during the show.</span></label>
+  <label class="tog"><input type="checkbox" id="oTech"><span><b>Hide tech cues</b><br>Hides the grey TECH TEAM notes (slides, audio, lights).</span></label>
+  <label class="tog"><input type="checkbox" id="oPrac"><span><b>Practice mode</b><br>Blurs your lines. Say it from memory, then tap the line to check.</span></label>
+  <div class="row"><button class="btn" id="openEdit">Edit whole script</button><button class="btn" id="oDone" style="background:var(--me);color:#1d1600;border-color:var(--me);font-weight:700">Done</button></div>
+</div></section>
 <section id="sheet" aria-label="Edit line"><div class="box">
   <h3>Edit line</h3>
   <select id="eWho" aria-label="Who says it"></select>
@@ -336,7 +351,7 @@ function go(i,smooth=true){
     st.textContent=who+(found?(n===1?' · you’re next':` · you’re up in ${n}`):' · no more lines for you');}
 }
 function load(t){src=t;store.set('src2',t);parse(src);render()}
-$('list').onclick=()=>{held=false};
+$('list').onclick=e=>{if(held){held=false;return}const c=e.target.closest('.cue.me,.cue.both');if(c&&document.body.classList.contains('prac'))c.classList.toggle('rev')};
 
 function serialize(){return items.map(it=>it.k==='sec'?'# '+it.t:it.who?it.who+': '+it.t:it.t).join('\n')}
 let eIdx=-1,eNew=false;
@@ -358,32 +373,38 @@ $('eAdd').onclick=()=>{closeSheet();openSheet(eIdx+1,true)};
 $('eCancel').onclick=closeSheet;
 $('sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
 let pt=null,held=false;
-$('list').addEventListener('pointerdown',e=>{const el=e.target.closest('[data-i]');if(!el)return;held=false;const x=e.clientX,y=e.clientY;
+$('list').addEventListener('pointerdown',e=>{if(document.body.classList.contains('locked'))return;const el=e.target.closest('[data-i]');if(!el)return;held=false;const x=e.clientX,y=e.clientY;
   pt={x,y,t:setTimeout(()=>{held=true;openSheet(+el.dataset.i,false)},550)}});
 const stop=()=>{if(pt){clearTimeout(pt.t);pt=null}};
 $('list').addEventListener('pointermove',e=>{if(pt&&Math.hypot(e.clientX-pt.x,e.clientY-pt.y)>10)stop()});
 ['pointerup','pointercancel','scroll'].forEach(ev=>$('list').addEventListener(ev,stop));
 $('list').addEventListener('contextmenu',e=>e.preventDefault());
 $('jump').onclick=e=>{const b=e.target.closest('[data-j]');if(b)go(+b.dataset.j,false)};
+const flags={locked:'oLock',hideTech:'oTech',prac:'oPrac'};
+function applyFlags(){for(const [c,id] of Object.entries(flags)){const on=!!store.get(c);$(id).checked=on;document.body.classList.toggle(c,on)}}
+for(const [c,id] of Object.entries(flags))$(id).onchange=e=>{store.set(c,e.target.checked);applyFlags();if(c!=='locked')requestAnimationFrame(track)};
+$('openOpts').onclick=()=>$('opts').classList.add('open');
+$('oDone').onclick=()=>$('opts').classList.remove('open');
+$('opts').onclick=e=>{if(e.target.id==='opts')$('opts').classList.remove('open')};
 $('me').onchange=e=>{me=e.target.value;store.set('me',me);render()};
 $('bigger').onclick=()=>{size=Math.min(60,size+3);store.set('size',size);render()};
 $('smaller').onclick=()=>{size=Math.max(18,size-3);store.set('size',size);render()};
-$('openEdit').onclick=()=>{$('src').value=src;$('edit').classList.add('open')};
+$('openEdit').onclick=()=>{$('opts').classList.remove('open');$('src').value=src;$('edit').classList.add('open')};
 $('cancel').onclick=()=>$('edit').classList.remove('open');
 $('reset').onclick=()=>{$('src').value=SAMPLE};
 $('save').onclick=()=>{idx=0;load($('src').value.trim()||SAMPLE);$('edit').classList.remove('open')};
-document.addEventListener('keydown',e=>{if($('edit').classList.contains('open')||$('sheet').classList.contains('open'))return;if([' ','ArrowDown','ArrowRight','PageDown'].includes(e.key)){e.preventDefault();go(idx+1)}if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(idx-1)}});
+document.addEventListener('keydown',e=>{if($('edit').classList.contains('open')||$('sheet').classList.contains('open')||$('opts').classList.contains('open'))return;if([' ','ArrowDown','ArrowRight','PageDown'].includes(e.key)){e.preventDefault();go(idx+1)}if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(idx-1)}});
 let lock=null;const wake=async()=>{try{if('wakeLock' in navigator&&document.visibilityState==='visible')lock=await navigator.wakeLock.request('screen')}catch(e){}};
 document.addEventListener('visibilitychange',wake);document.addEventListener('click',wake,{once:true});
 
 let raf=0;const L=$('list');
 function track(){raf=0;const r=L.getBoundingClientRect(),y=r.top+L.clientHeight*.3;$('mark').style.top=y+'px';
-  let best=-1,bd=1e9;for(const el of L.querySelectorAll('[data-i]')){const b=el.getBoundingClientRect();const d=b.top<=y&&b.bottom>=y?0:Math.min(Math.abs(b.top-y),Math.abs(b.bottom-y));if(d<bd){bd=d;best=+el.dataset.i}}
+  let best=-1,bd=1e9;for(const el of L.querySelectorAll('[data-i]')){if(!el.offsetParent)continue;const b=el.getBoundingClientRect();const d=b.top<=y&&b.bottom>=y?0:Math.min(Math.abs(b.top-y),Math.abs(b.bottom-y));if(d<bd){bd=d;best=+el.dataset.i}}
   if(best>=0&&best!==idx)go(best,'keep')}
 L.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(track)},{passive:true});
 addEventListener('resize',()=>requestAnimationFrame(track));
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
-parse(src);render();requestAnimationFrame(track);
+parse(src);render();applyFlags();requestAnimationFrame(track);
 }
 </script>
 </body>
