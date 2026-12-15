@@ -20,13 +20,15 @@
 *{box-sizing:border-box;min-width:0}
 html{background:#0c1712;height:100%;overflow:hidden}body{position:fixed;inset:0;height:auto}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
-header{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header{flex:none;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
 h1{font:700 19px/1.1 Fraunces,serif;margin:0 auto 0 0;color:var(--me)}
 button,select,input,textarea{font:inherit;color:var(--ink)}
 .btn{min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#1a3025;cursor:pointer}
 .btn:focus-visible,select:focus-visible{outline:3px solid var(--me);outline-offset:2px}
 select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:#1a3025;padding:0 10px;font-size:16px}
-#status{padding:8px 14px;font-weight:700;font-size:16px;text-align:center;background:#0f1e17;border-bottom:1px solid var(--line)}
+#jump{flex:none;display:flex;gap:6px;overflow-x:auto;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line);scrollbar-width:none}#jump::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:#1a3025;font-weight:700;font-size:15px;cursor:pointer;color:var(--ink)}.chip.on{background:var(--me);color:#1d1600;border-color:var(--me)}
+#status{flex:none;padding:8px 14px;font-weight:700;font-size:16px;text-align:center;background:#0f1e17;border-bottom:1px solid var(--line)}
 #status.mine{background:var(--me);color:#1d1600}
 #status.both{background:var(--both);color:#04202c}
 main{flex:1;position:relative;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:28vh 14px 65vh}
@@ -88,6 +90,7 @@ textarea{flex:1;min-height:50vh;width:100%;border-radius:12px;border:1px solid v
   <button class="btn" id="openEdit">Script</button>
 </header>
 
+<nav id="jump" aria-label="Jump to section"></nav>
 <div id="status" role="status">Loading…</div>
 <main id="list"></main>
 <div id="mark" aria-hidden="true"></div>
@@ -286,7 +289,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(K)||'{}')[k]}catc
 const BOTH=/^(both|ambos|todos|all)$/i;
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=s=>esc(s).replace(/\[([^\]]*)\]/g,'<span class="note">[$1]</span>');
-let src=store.get('src2')||SAMPLE, me=store.get('me'), size=store.get('size')||26, idx=store.get('idx2')||0, items=[], speakers=[];
+let chips=[];let src=store.get('src2')||SAMPLE, me=store.get('me'), size=store.get('size')||26, idx=store.get('idx2')||0, items=[], speakers=[];
 const $=id=>document.getElementById(id);
 function parse(t){
   items=[];speakers=[];
@@ -313,6 +316,8 @@ function render(){
     const label=k==='me'?'YOU':k==='both'?'BOTH OF YOU':esc(it.who);
     return `<div class="cue ${k}" data-i="${i}"><div class="who">${label}</div><div class="txt">${fmt(it.t)}</div></div>`;
   }).join('');
+  chips=items.map((it,i)=>it.k==='sec'&&!/after the dance/i.test(it.t)?{i,l:(/jazz/i.test(it.t)?['Jazz']:it.t.match(/\bS\d\d\b/)||[/finale/i.test(it.t)?'Finale':/opening|countdown/i.test(it.t)?'Start':it.t.split('·')[0].trim()])[0]}:null).filter(Boolean);
+  $('jump').innerHTML=chips.map(c=>`<button class="chip" data-j="${c.i}">${esc(c.l)}</button>`).join('');
   document.documentElement.style.setProperty('--size',size+'px');
   go(idx,false);
 }
@@ -321,6 +326,7 @@ function go(i,smooth=true){
   document.querySelectorAll('[data-i]').forEach(el=>{const n=+el.dataset.i;el.classList.toggle('on',n===idx);el.classList.toggle('next',n===idx+1)});
   const el=document.querySelector(`[data-i="${idx}"]`);
   if(el&&smooth!=='keep'){const m=$('list');m.scrollTo({top:el.offsetTop-m.clientHeight*.3+18,behavior:smooth?'smooth':'auto'})}
+  let cur=-1;chips.forEach((c,n)=>{if(c.i<=idx)cur=n});document.querySelectorAll('.chip').forEach((b,n)=>{const on=n===cur;if(on&&!b.classList.contains('on')){const J=$('jump');J.scrollTo({left:b.offsetLeft-J.clientWidth/2+b.offsetWidth/2,behavior:'smooth'})}b.classList.toggle('on',on)});
   const it=items[idx]||{},k=it.k==='cue'?kind(it):'sec',st=$('status');
   st.className=k==='me'?'mine':k==='both'?'both':k==='note'?(act(it.t).exit?'exit':'act '+act(it.t).c):'';
   if(k==='me')st.textContent='▶ YOUR LINE';
@@ -358,6 +364,7 @@ const stop=()=>{if(pt){clearTimeout(pt.t);pt=null}};
 $('list').addEventListener('pointermove',e=>{if(pt&&Math.hypot(e.clientX-pt.x,e.clientY-pt.y)>10)stop()});
 ['pointerup','pointercancel','scroll'].forEach(ev=>$('list').addEventListener(ev,stop));
 $('list').addEventListener('contextmenu',e=>e.preventDefault());
+$('jump').onclick=e=>{const b=e.target.closest('[data-j]');if(b)go(+b.dataset.j,false)};
 $('me').onchange=e=>{me=e.target.value;store.set('me',me);render()};
 $('bigger').onclick=()=>{size=Math.min(60,size+3);store.set('size',size);render()};
 $('smaller').onclick=()=>{size=Math.max(18,size-3);store.set('size',size);render()};
