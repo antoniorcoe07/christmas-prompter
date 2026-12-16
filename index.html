@@ -9,19 +9,27 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lights Camera Christmas Prompter</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, backstage, nothing to distract mid-show
    IDEA: a cue-card stack held in the wings, current card lit
    PICTURE: the lit current line itself, huge, centered
    COLOUR and TYPE: night pine ground, gold for MY lines, cranberry for hers; Atkinson Hyperlegible for reading
    LAYOUT: slim top bar, scrolling cue column, big thumb buttons at bottom */
-:root{color-scheme:dark;--bg:#0c1712;--panel:#13241c;--ink:#eef3ee;--dim:#7d9088;--me:#ffd25e;--me-bg:#2a2614;--her:#ff8fa3;--her-bg:#2b1820;--both:#7fe3ff;--both-bg:#0f2a38;--line:#22382d;--size:30px}
+:root{color-scheme:dark;--bg:#0a1a12;--panel:#102a1d;--red:#d6343f;--do:#c9a7ff;--ink:#eef3ee;--dim:#7d9088;--me:#ffd25e;--me-bg:#2a2614;--her:#ff8fa3;--her-bg:#2b1820;--both:#7fe3ff;--both-bg:#0f2a38;--line:#22382d;--size:30px}
 *{box-sizing:border-box;min-width:0}
 html{background:#0c1712;height:100%;overflow:hidden}body{position:fixed;inset:0;height:auto}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0%,#14301f 0%,var(--bg) 60%) var(--bg);color:var(--ink);font:17px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
 header{flex:none;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
-h1{font:700 19px/1.1 Fraunces,serif;margin:0;color:var(--me);flex-basis:100%}
+h1{font:700 26px/1.05 'Mountains of Christmas',Fraunces,serif;margin:0;color:#fff;flex-basis:100%;text-shadow:0 0 12px rgba(255,210,94,.35)}h1 .r{color:#ff5a63}h1 .g{color:var(--me)}
+header{border-bottom:0!important}
+#lights{flex:none;height:22px;display:flex;justify-content:space-around;align-items:flex-start;background:var(--panel);position:relative;overflow:hidden;padding:0 6px}
+#lights::before{content:'';position:absolute;left:-5%;right:-5%;top:-14px;height:22px;border-bottom:2px solid #2c4a37;border-radius:0 0 50% 50%/0 0 100% 100%}
+.bulb{width:9px;height:13px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;margin-top:6px;position:relative;animation:tw 2.4s ease-in-out infinite}
+.bulb::before{content:'';position:absolute;top:-3px;left:2px;width:5px;height:4px;background:#2c4a37;border-radius:1px}
+@keyframes tw{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.45;filter:brightness(.7)}}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+.wrap{max-width:900px;margin:0 auto;position:relative;z-index:2}
 header select{flex:1;max-width:220px}
 button,select,input,textarea{font:inherit;color:var(--ink)}
 .btn{min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#1a3025;cursor:pointer}
@@ -32,13 +40,13 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 #status{flex:none;padding:8px 14px;font-weight:700;font-size:16px;text-align:center;background:#0f1e17;border-bottom:1px solid var(--line)}
 #status.mine{background:var(--me);color:#1d1600}
 #status.both{background:var(--both);color:#04202c}
-main{flex:1;position:relative;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:28vh 14px 65vh}
+main{flex:1;position:relative;z-index:2;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:28vh 14px 65vh}
 #mark{position:fixed;left:0;right:0;height:0;border-top:2px dashed rgba(255,210,94,.35);pointer-events:none;z-index:2}
-.cue{max-width:900px;margin:0 auto 14px;padding:12px 16px;border-radius:16px;border-left:6px solid transparent;opacity:.38;transition:opacity .2s;cursor:pointer}
+.cue{margin:0 0 14px;padding:12px 16px;border-radius:16px;border-left:6px solid transparent;opacity:.38;transition:opacity .2s;cursor:pointer}
 .cue .who{font-size:13px;font-weight:700;letter-spacing:.02em;margin-bottom:2px}
 .cue .txt{font-size:calc(var(--size)*.62);white-space:pre-wrap}
 .cue.me{border-color:var(--me);background:var(--me-bg)}.cue.me .who{color:var(--me)}
-.cue.her{border-color:var(--her);background:var(--her-bg)}.cue.her .who{color:var(--her)}
+.cue.her{border-color:var(--her);background:var(--her-bg);margin-left:clamp(36px,16%,110px)}.cue.her .who{color:var(--her)}
 .cue.both{border-color:var(--both);background:var(--both-bg)}.cue.both .who,.cue.both .txt{color:var(--both)}
 .cue.me .txt,.cue.both .txt{font-weight:700}
 .cue.next{opacity:.75}
@@ -46,7 +54,7 @@ main{flex:1;position:relative;overflow-y:auto;overscroll-behavior:contain;-webki
 .cue.me .txt,.cue.both .txt{font-size:var(--size)}
 .cue.her .txt{font-size:calc(var(--size)*.8)}
 .note{font-style:italic;color:var(--dim)}
-.sec{max-width:900px;margin:34px auto 14px;font:700 20px/1.2 Fraunces,serif;color:#fff;border-bottom:2px solid var(--me);padding-bottom:6px;cursor:pointer}
+.sec{margin:34px 0 14px;font:700 26px/1.1 'Mountains of Christmas',Fraunces,serif;color:#fff;border-bottom:2px dashed var(--red);padding-bottom:6px;cursor:pointer}
 .sec.on{color:var(--ink)}
 nav{display:grid;grid-template-columns:1fr 2fr;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
 nav .btn{min-height:56px;font-size:20px;font-weight:700}
@@ -85,27 +93,37 @@ body.prac .cue.me:not(.rev) .who::after,body.prac .cue.both:not(.rev) .who::afte
 .cue.do{border-color:#c9a7ff;background:#1f1a2e}.cue.do .who,.cue.do .txt{color:#c9a7ff}
 .cue.tech{border:1px solid #3a4f5c;border-left-width:4px;background:#121c22;opacity:.7;padding:6px 12px}.cue.tech .who{color:#8fb3c7;font-size:11px}.cue.tech .txt{color:#a9c4d3;font-size:14px;font-weight:400}#status.act.tech{background:#3a4f5c;color:#fff}
 .cue.aud{border-color:#c6f05a;background:#1c2612}.cue.aud .who,.cue.aud .txt{color:#c6f05a}#status.exit{background:#e8562f;color:#fff}
-@media(prefers-reduced-motion:reduce){.cue{transition:none}}
+
+.gest{display:flex;gap:8px;align-items:baseline;font-size:15px;line-height:1.3;font-style:italic;color:var(--do);margin:2px 0 6px}
+.gest b{font-style:normal;font-size:11px;letter-spacing:.04em;background:var(--do);color:#1e0d3a;border-radius:6px;padding:2px 6px;flex:none}
+.cue.me .gest,.cue.both .gest{color:#fff;font-weight:700;font-size:16px}.cue.me .gest b,.cue.both .gest b{background:#fff;color:#1d1600}
+.cue.medo{border:2px dashed var(--me);border-left-width:6px;background:#2a2614;opacity:.9}.cue.medo .who,.cue.medo .txt{color:var(--me)}
+.cue.bothdo{border:2px dashed var(--both);border-left-width:6px;background:var(--both-bg);opacity:.9}.cue.bothdo .who,.cue.bothdo .txt{color:var(--both)}
+.cue.do.herdo{margin-left:clamp(36px,16%,110px)}
+#status.act.medo{background:var(--me);color:#1d1600}#status.act.bothdo{background:var(--both);color:#04202c}
+@media(prefers-reduced-motion:reduce){.cue{transition:none}.bulb{animation:none}#snow{display:none}}
 </style>
 </head>
 <body>
 <header>
-  <h1>Lights, Camera, Christmas! <span id="lockTag">LOCKED</span></h1>
+  <h1><span class="r">Lights,</span> <span class="g">Camera,</span> Christmas! <span id="lockTag">LOCKED</span></h1>
   <label for="me" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">I'm</label>
   <select id="me" aria-label="Which host am I"></select>
   <button class="btn" id="smaller" aria-label="Smaller text">A−</button>
   <button class="btn" id="bigger" aria-label="Bigger text">A+</button>
   <button class="btn" id="openOpts">Options</button>
 </header>
+<div id="lights" aria-hidden="true"></div>
 
 <nav id="jump" aria-label="Jump to section"></nav>
 <div id="status" role="status">Loading…</div>
+<canvas id="snow" aria-hidden="true"></canvas>
 <main id="list"></main>
 <div id="mark" aria-hidden="true"></div>
 
 <section id="edit" aria-label="Edit script">
   <h2>Your script</h2>
-  <p>One line per cue, like <code>ANTONIO: Welcome everyone!</code>. Use <code>BOTH:</code> (or <code>AMBOS:</code>) for lines you say together, <code># Title</code> for a new segment, and <code>[brackets]</code> for stage notes.</p>
+  <p>One line per cue, like <code>ANTONIO: Welcome everyone!</code>. Use <code>BOTH:</code> (or <code>AMBOS:</code>) for lines you say together, <code># Title</code> for a new segment, <code>[brackets]</code> for stage notes, <code>[N2: …]</code> or <code>[BOTH: …]</code> for things a host does, and <code>{curly braces}</code> inside a line for a gesture, like <code>N1: {point to the audience} Hello!</code></p>
   <textarea id="src" spellcheck="false"></textarea>
   <div class="row">
     <button class="btn" id="cancel">Cancel</button>
@@ -118,6 +136,7 @@ body.prac .cue.me:not(.rev) .who::after,body.prac .cue.both:not(.rev) .who::afte
   <label class="tog"><input type="checkbox" id="oLock"><span><b>Show lock</b><br>Turns off press-and-hold editing so nothing opens by accident during the show.</span></label>
   <label class="tog"><input type="checkbox" id="oTech"><span><b>Hide tech cues</b><br>Hides the grey TECH TEAM notes (slides, audio, lights).</span></label>
   <label class="tog"><input type="checkbox" id="oPrac"><span><b>Practice mode</b><br>Blurs your lines. Say it from memory, then tap the line to check.</span></label>
+  <label class="tog"><input type="checkbox" id="oSnow"><span><b>Turn off snow</b><br>Stops the falling snow (saves a little battery).</span></label>
   <div class="row"><button class="btn" id="openEdit">Edit whole script</button><button class="btn" id="oDone" style="background:var(--me);color:#1d1600;border-color:var(--me);font-weight:700">Done</button></div>
 </div></section>
 <section id="sheet" aria-label="Edit line"><div class="box">
@@ -130,7 +149,7 @@ body.prac .cue.me:not(.rev) .who::after,body.prac .cue.both:not(.rev) .who::afte
 <script>
 {
 const SAMPLE=`# Opening · Countdown 10–1
-[Hosts enter after the countdown.]
+[BOTH: enter after the countdown]
 DIRECTOR N1: Good afternoon, ladies and gentlemen! Welcome to the most spectacular Christmas movie premiere of the year!
 MOVIE STAR N2: Tonight, Hollywood has officially arrived at SuBiré!
 DIRECTOR N1: Six movies, six incredible performances and one unforgettable Christmas celebration.
@@ -140,19 +159,18 @@ MOVIE STAR N2: Don't tell me we lost Christmas before the show even started!
 DIRECTOR N1: According to this script, we must travel through six Christmas movies to recover the magic of Christmas.
 MOVIE STAR N2: Six movies? Sounds like a Hollywood marathon!
 DIRECTOR N1: Ladies and gentlemen, we need your help. When we say “Lights, Camera”, you say “Christmas!”
-BOTH: LIGHTS, CAMERA…
+BOTH: {Point to the audience, hand to your ear} LIGHTS, CAMERA…
 [Audience: CHRISTMAS!]
-DIRECTOR N1: Lights, Camera…
+DIRECTOR N1: {Hand to your ear — louder!} Lights, Camera…
 [Audience: CHRISTMAS!]
 
 # Act I · S11 Home Alone
-[N2 rushes in with suitcase.]
-MOVIE STAR N2: Passports? Check! Christmas presents? Check! Plane tickets? Check!
+MOVIE STAR N2: {Rush in with the suitcase, checking things off} Passports? Check! Christmas presents? Check! Plane tickets? Check!
 DIRECTOR N1: Aren't you forgetting something?
 MOVIE STAR N2: My phone?
 DIRECTOR N1: Something more important…
-MOVIE STAR N2: KEVIN!
-[Both do Kevin's hands-on-cheeks face · invite audience to copy]
+MOVIE STAR N2: {Hands on cheeks — Kevin face!} KEVIN!
+[BOTH: Kevin face, hands on cheeks · get the audience to copy you]
 DIRECTOR N1: Imagine being home alone during Christmas!
 MOVIE STAR N2: No rules, unlimited pizza and Christmas movies all day. Sounds perfect!
 DIRECTOR N1: Until two unexpected visitors arrive…
@@ -166,7 +184,7 @@ DIRECTOR N1: Kevin discovered that Christmas isn't about having the entire house
 MOVIE STAR N2: It's about having the people you love around you.
 [TECH: Diapositiva 4 · FAMILY]
 [TECH: Sonido de tren]
-MOVIE STAR N2: Wait… Did you hear that?
+MOVIE STAR N2: {Hand to your ear} Wait… Did you hear that?
 DIRECTOR N1: Our next adventure is about to leave the station!
 
 # Act II · S12 The Polar Express
@@ -177,9 +195,9 @@ MOVIE STAR N2: A snack bar?
 DIRECTOR N1: Hot chocolate!
 MOVIE STAR N2: I'm in!
 [TECH: Sonido de campana]
-DIRECTOR N1: Can you hear that bell?
+DIRECTOR N1: {Hand to your ear} Can you hear that bell?
 MOVIE STAR N2: I can!
-DIRECTOR N1: Audience, can you hear it too?
+DIRECTOR N1: {Point to the audience} Audience, can you hear it too?
 [Wait for audience response]
 DIRECTOR N1: Sometimes, the most wonderful things in life are the things we believe in.
 DIRECTOR N1: Please welcome S12, presenting… THE POLAR EXPRESS!
@@ -189,19 +207,19 @@ DIRECTOR N1: Please welcome S12, presenting… THE POLAR EXPRESS!
 DIRECTOR N1: Our second Christmas treasure is BELIEF.
 [TECH: Diapositiva 6 · BELIEF]
 MOVIE STAR N2: Family, belief… We're getting closer!
-DIRECTOR N1: Why is everything turning green?
+DIRECTOR N1: {Look around, surprised} Why is everything turning green?
 [TECH: Luz verde]
 MOVIE STAR N2: Oh no… I think someone wants to steal our Christmas!
 
 # Act III · S21 The Grinch
-[N2 tries to take the decorations.]
+[N2: try to take the decorations]
 DIRECTOR N1: What exactly are you doing?
 MOVIE STAR N2: I'm cancelling Christmas. Too much singing, too many decorations and definitely too much happiness!
 DIRECTOR N1: You sound exactly like the Grinch!
 MOVIE STAR N2: Thank you. I've been practicing.
 DIRECTOR N1: But Christmas isn't something you can steal.
 MOVIE STAR N2: Really? Even if I take all the presents?
-DIRECTOR N1: Audience, can Christmas exist without presents?
+DIRECTOR N1: {Point to the audience} Audience, can Christmas exist without presents?
 [Wait for audience response]
 MOVIE STAR N2: Well, let's see if Whoville can teach us something about the true meaning of Christmas!
 DIRECTOR N1: I have a feeling this green character is about to learn an important lesson.
@@ -216,14 +234,13 @@ MOVIE STAR N2: Is it just me, or is it getting really cold in here?
 DIRECTOR N1: I think we're about to visit a kingdom covered in ice.
 
 # Act IV · S22 Frozen
-[N2 enters wearing a scarf.]
-MOVIE STAR N2: Excuse me, Director. Who turned the air conditioning all the way down?
+MOVIE STAR N2: {Enter wearing the scarf, shivering} Excuse me, Director. Who turned the air conditioning all the way down?
 DIRECTOR N1: Welcome to Arendelle!
 MOVIE STAR N2: Arendelle? I should have brought a bigger jacket.
 DIRECTOR N1: Audience, we need your help. When I count to three, everybody freeze!
-DIRECTOR N1: One, two, three… FREEZE!
-[Hosts and audience freeze a few seconds]
-MOVIE STAR N2: Can I move now? I can't feel my fingers!
+DIRECTOR N1: {Count on your fingers, then freeze} One, two, three… FREEZE!
+[BOTH: freeze with the audience for a few seconds]
+MOVIE STAR N2: {Shiver, rub your hands} Can I move now? I can't feel my fingers!
 DIRECTOR N1: In a kingdom of ice, the warmest thing of all is love.
 DIRECTOR N1: Please welcome S22, presenting… FROZEN!
 [TECH: Diapositiva 9 · S22 Frozen · S22 audio]
@@ -236,11 +253,11 @@ DIRECTOR N1: I think we opened a very unusual Christmas door.
 MOVIE STAR N2: What kind of Christmas adventure is this?
 
 # Act V · S31 The Nightmare Before Christmas
-[N2 enters with Santa hat and unusual Christmas gift.]
+[N2: enter with the Santa hat and the unusual Christmas gift]
 DIRECTOR N1: What is that unusual gift? It's Christmas!
 MOVIE STAR N2: I'm trying something new. Christmas with a creative twist!
 DIRECTOR N1: That sounds like something Jack Skellington would do.
-MOVIE STAR N2: Audience, who loves Christmas surprises?
+MOVIE STAR N2: {Point to the audience} Audience, who loves Christmas surprises?
 [Wait for audience response]
 MOVIE STAR N2: And who loves Christmas movies?
 DIRECTOR N1: What happens when Christmas meets imagination?
@@ -257,11 +274,10 @@ MOVIE STAR N2: Oh no! I forgot to buy my Christmas present!
 DIRECTOR N1: And there's only one movie left!
 
 # Act VI · S32 Jingle All the Way
-[N2 rushes in with shopping bags.]
-MOVIE STAR N2: I need a Turbo Man! Does anyone have a Turbo Man?
+MOVIE STAR N2: {Rush in with shopping bags, panicking} I need a Turbo Man! Does anyone have a Turbo Man?
 DIRECTOR N1: You waited until the last minute again?
 MOVIE STAR N2: I prefer to call it dramatic timing.
-DIRECTOR N1: Ladies and gentlemen, raise your hand if you've ever bought a Christmas present at the last minute.
+DIRECTOR N1: {Raise your own hand} Ladies and gentlemen, raise your hand if you've ever bought a Christmas present at the last minute.
 [Look at the raised hands]
 MOVIE STAR N2: See? I'm not the only one!
 DIRECTOR N1: But what if the greatest Christmas gift isn't something you can buy?
@@ -286,7 +302,7 @@ MOVIE STAR N2: Ladies and gentlemen, please give a big round of applause to our 
 # Grand Finale · The Magic of Christmas
 [TECH: Audio de Navidad instrumental]
 MOVIE STAR N2: What an incredible celebration! But… did we finally find our Golden Christmas Star?
-DIRECTOR N1: Look!
+DIRECTOR N1: {Point to the screen} Look!
 [TECH: Diapositiva 16 · GOLDEN CHRISTMAS STAR]
 DIRECTOR N1: Tonight, we discovered that the true magic of Christmas was never hidden inside a movie.
 MOVIE STAR N2: It lives in our families, in our friendships, in the kindness we share and in the memories we create together.
@@ -294,7 +310,7 @@ DIRECTOR N1: Because the most beautiful Christmas stories are not the ones we wa
 MOVIE STAR N2: They're the ones we create with the people we love.
 DIRECTOR N1: On behalf of our entire SuBiré community, thank you for being part of this unforgettable Christmas celebration.
 MOVIE STAR N2: And now, for one last time, we need everyone's help!
-BOTH: LIGHTS, CAMERA…
+BOTH: {Point to the audience, hand to your ear} LIGHTS, CAMERA…
 [Audience: CHRISTMAS!]
 BOTH: MERRY CHRISTMAS AND HAPPY NEW YEAR!
 MOVIE STAR N2: And… that's a wrap!
@@ -304,7 +320,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(K)||'{}')[k]}catc
 const BOTH=/^(both|ambos|todos|all)$/i;
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=s=>esc(s).replace(/\[([^\]]*)\]/g,'<span class="note">[$1]</span>');
-let chips=[];let src=store.get('src2')||SAMPLE, me=store.get('me'), size=store.get('size')||26, idx=store.get('idx2')||0, items=[], speakers=[];
+let chips=[];let src=store.get('src3')||SAMPLE, me=store.get('me'), size=store.get('size')||26, idx=store.get('idx2')||0, items=[], speakers=[];
 const $=id=>document.getElementById(id);
 function parse(t){
   items=[];speakers=[];
@@ -319,18 +335,20 @@ function parse(t){
   }
 }
 const isMe=it=>it.who&&me&&it.who.toLowerCase()===me.toLowerCase();
-const act=t=>/^\[tech/i.test(t)?{label:'TECH TEAM · slides & sound',c:'tech'}:/hosts exit/i.test(t)?{label:'EXIT THE STAGE NOW',exit:true}:/dance/i.test(t)?{label:'DANCE · HOSTS OFF STAGE',exit:true}:/audience|wait|freeze|look at|raised/i.test(t)?{label:/^\[audience/i.test(t)?'AUDIENCE SAYS':'PAUSE FOR THE AUDIENCE',c:'aud'}:/^\[(error|door|mischievous|mysterious|train|toy|closing|countdown|growing)|sound|lights? (change|turn|slowly)/i.test(t)?{label:'SOUND & LIGHTS · tech team',c:'do'}:/enter|rush|return/i.test(t)?{label:'ENTER / DO THIS',c:'do'}:{label:'DO THIS',c:'do'};
+const whoDo=t=>{const m=t.match(/^\[(N1|N2|BOTH|HOSTS)\s*:/i);if(!m)return null;const w=m[1].toUpperCase();if(w==='BOTH'||w==='HOSTS')return{label:'BOTH OF YOU · DO THIS',c:'bothdo'};const sp=speakers.find(s=>s.toUpperCase().includes(w))||w;return isMe({who:sp})?{label:'YOU · DO THIS',c:'medo'}:{label:esc(sp)+' · does this',c:'do herdo'}};
+const act=t=>whoDo(t)||(/^\[tech/i.test(t)?{label:'TECH TEAM · slides & sound',c:'tech'}:/hosts exit/i.test(t)?{label:'EXIT THE STAGE NOW',exit:true}:/dance/i.test(t)?{label:'DANCE · HOSTS OFF STAGE',exit:true}:/audience|wait|freeze|look at|raised/i.test(t)?{label:/^\[audience/i.test(t)?'AUDIENCE SAYS':'PAUSE FOR THE AUDIENCE',c:'aud'}:/^\[(error|door|mischievous|mysterious|train|toy|closing|countdown|growing)|sound|lights? (change|turn|slowly)/i.test(t)?{label:'SOUND & LIGHTS · tech team',c:'do'}:/enter|rush|return/i.test(t)?{label:'ENTER / DO THIS',c:'do'}:{label:'DO THIS',c:'do'});
 const kind=it=>!it.who?'note':BOTH.test(it.who)?'both':isMe(it)?'me':'her';
 function render(){
   $('me').innerHTML=speakers.map(s=>`<option ${me&&s.toLowerCase()===me.toLowerCase()?'selected':''}>${esc(s)}</option>`).join('');
   if(!me||!speakers.some(s=>s.toLowerCase()===me.toLowerCase())){me=speakers[0]||'';}
-  $('list').innerHTML='<p class="hint">Scroll to read · the line on the gold dashed mark is lit · press and hold a line to edit it</p>'+items.map((it,i)=>{
+  $('list').innerHTML='<div class="wrap"><p class="hint">Scroll to read · the line on the gold dashed mark is lit · press and hold a line to edit it</p>'+items.map((it,i)=>{
     if(it.k==='sec')return `<div class="sec" data-i="${i}">${esc(it.t)}</div>`;
     const k=kind(it);
-    if(k==='note'){const a=act(it.t);return `<div class="cue act ${a.exit?'exit':a.c}" data-i="${i}"><div class="who">${a.label}</div><div class="txt">${esc(it.t.replace(/^\[|\]$/g,'').replace(/^TECH:\s*/i,''))}</div></div>`}
+    if(k==='note'){const a=act(it.t);return `<div class="cue act ${a.exit?'exit':a.c}" data-i="${i}"><div class="who">${a.label}</div><div class="txt">${esc(it.t.replace(/^\[|\]$/g,'').replace(/^(TECH|N1|N2|BOTH|HOSTS|AUDIENCE[^:]*)\s*:\s*/i,''))}</div></div>`}
     const label=k==='me'?'YOU':k==='both'?'BOTH OF YOU':esc(it.who);
-    return `<div class="cue ${k}" data-i="${i}"><div class="who">${label}</div><div class="txt">${fmt(it.t)}</div></div>`;
-  }).join('');
+    const g=[];const body=it.t.replace(/\{([^}]*)\}\s*/g,(_,x)=>{g.push(x.trim());return ''}).trim();
+    return `<div class="cue ${k}" data-i="${i}"><div class="who">${label}</div>${g.map(x=>`<div class="gest"><b>DO</b><span>${esc(x)}</span></div>`).join('')}<div class="txt">${fmt(body)}</div></div>`;
+  }).join('')+'</div>';
   chips=items.map((it,i)=>it.k==='sec'&&!/after the dance/i.test(it.t)?{i,l:(/jazz/i.test(it.t)?['Jazz']:it.t.match(/\bS\d\d\b/)||[/finale/i.test(it.t)?'Finale':/opening|countdown/i.test(it.t)?'Start':it.t.split('·')[0].trim()])[0]}:null).filter(Boolean);
   $('jump').innerHTML=chips.map(c=>`<button class="chip" data-j="${c.i}">${esc(c.l)}</button>`).join('');
   document.documentElement.style.setProperty('--size',size+'px');
@@ -343,14 +361,14 @@ function go(i,smooth=true){
   if(el&&smooth!=='keep'){const m=$('list');m.scrollTo({top:el.offsetTop-m.clientHeight*.3+18,behavior:smooth?'smooth':'auto'})}
   let cur=-1;chips.forEach((c,n)=>{if(c.i<=idx)cur=n});document.querySelectorAll('.chip').forEach((b,n)=>{const on=n===cur;if(on&&!b.classList.contains('on')){const J=$('jump');J.scrollTo({left:b.offsetLeft-J.clientWidth/2+b.offsetWidth/2,behavior:'smooth'})}b.classList.toggle('on',on)});
   const it=items[idx]||{},k=it.k==='cue'?kind(it):'sec',st=$('status');
-  st.className=k==='me'?'mine':k==='both'?'both':k==='note'?(act(it.t).exit?'exit':'act '+act(it.t).c):'';
+  st.className=k==='me'?'mine':k==='both'?'both':k==='note'?(act(it.t).exit?'exit':'act '+act(it.t).c.split(' ')[0]):'';
   if(k==='me')st.textContent='▶ YOUR LINE';
   else if(k==='both')st.textContent='▶ SAY IT TOGETHER';
   else{let n=0,found=false;for(let j=idx+1;j<items.length;j++){if(items[j].k!=='cue'||kind(items[j])==='note')continue;n++;const kj=kind(items[j]);if(kj==='me'||kj==='both'){found=true;break}}
     const who=it.k==='sec'?'New segment: '+it.t:k==='note'?act(it.t).label:it.who+' is speaking';
     st.textContent=who+(found?(n===1?' · you’re next':` · you’re up in ${n}`):' · no more lines for you');}
 }
-function load(t){src=t;store.set('src2',t);parse(src);render()}
+function load(t){src=t;store.set('src3',t);parse(src);render()}
 $('list').onclick=e=>{if(held){held=false;return}const c=e.target.closest('.cue.me,.cue.both');if(c&&document.body.classList.contains('prac'))c.classList.toggle('rev')};
 
 function serialize(){return items.map(it=>it.k==='sec'?'# '+it.t:it.who?it.who+': '+it.t:it.t).join('\n')}
@@ -364,7 +382,7 @@ function openSheet(i,isNew){eIdx=i;eNew=isNew;const it=items[i]||{k:'cue',who:me
   $('sheet').querySelector('h3').textContent=isNew?'New line':'Edit line';
   $('sheet').classList.add('open');setTimeout(()=>$('eTxt').focus(),50)}
 function closeSheet(){$('sheet').classList.remove('open')}
-function commit(){src=serialize();store.set('src2',src);parse(src);render()}
+function commit(){src=serialize();store.set('src3',src);parse(src);render()}
 $('eSave').onclick=()=>{const w=$('eWho').value,t=$('eTxt').value.trim().replace(/\n+/g,' ');if(!t){closeSheet();return}
   const it=w==='__sec'?{k:'sec',t}:w==='__note'?{k:'cue',who:'',t:'['+t.replace(/^\[|\]$/g,'')+']'}:{k:'cue',who:w,t};
   if(eNew){items.splice(eIdx,0,it);idx=eIdx}else items[eIdx]=it;closeSheet();commit()};
@@ -380,7 +398,7 @@ $('list').addEventListener('pointermove',e=>{if(pt&&Math.hypot(e.clientX-pt.x,e.
 ['pointerup','pointercancel','scroll'].forEach(ev=>$('list').addEventListener(ev,stop));
 $('list').addEventListener('contextmenu',e=>e.preventDefault());
 $('jump').onclick=e=>{const b=e.target.closest('[data-j]');if(b)go(+b.dataset.j,false)};
-const flags={locked:'oLock',hideTech:'oTech',prac:'oPrac'};
+const flags={locked:'oLock',hideTech:'oTech',prac:'oPrac',nosnow:'oSnow'};
 function applyFlags(){for(const [c,id] of Object.entries(flags)){const on=!!store.get(c);$(id).checked=on;document.body.classList.toggle(c,on)}}
 for(const [c,id] of Object.entries(flags))$(id).onchange=e=>{store.set(c,e.target.checked);applyFlags();if(c!=='locked')requestAnimationFrame(track)};
 $('openOpts').onclick=()=>$('opts').classList.add('open');
@@ -404,6 +422,12 @@ function track(){raf=0;const r=L.getBoundingClientRect(),y=r.top+L.clientHeight*
 L.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(track)},{passive:true});
 addEventListener('resize',()=>requestAnimationFrame(track));
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
+
+$('lights').innerHTML=Array.from({length:22},(_,i)=>`<span class="bulb" style="background:${['#ff4d5a','#ffd25e','#4fd18b','#7fc8ff'][i%4]};box-shadow:0 0 8px ${['#ff4d5a','#ffd25e','#4fd18b','#7fc8ff'][i%4]};animation-delay:${(i*0.37)%2.4}s"></span>`).join('');
+{const c=$('snow'),x=c.getContext('2d');let W=0,H=0,fl=[];const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight};rs();addEventListener('resize',rs);
+ fl=Array.from({length:34},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.2,s:.3+Math.random()*.7,d:Math.random()*6}));
+ const tick=t=>{if(!document.body.classList.contains('nosnow')&&!document.hidden){x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.38)';for(const f of fl){f.y+=f.s;f.x+=Math.sin(t/1500+f.d)*.3;if(f.y>H+4){f.y=-4;f.x=Math.random()*W}x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}}else x.clearRect(0,0,W,H);requestAnimationFrame(tick)};
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(tick)}
 parse(src);render();applyFlags();requestAnimationFrame(track);
 }
 </script>
