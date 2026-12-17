@@ -165,6 +165,7 @@ DIRECTOR N1: {Hand to your ear — louder!} Lights, Camera…
 [Audience: CHRISTMAS!]
 
 # Act I · S11 Home Alone
+[TECH: 01 · Audio Home Alone]
 MOVIE STAR N2: {Rush in with the suitcase, checking things off} Passports? Check! Christmas presents? Check! Plane tickets? Check!
 DIRECTOR N1: Aren't you forgetting something?
 MOVIE STAR N2: My phone?
@@ -183,7 +184,7 @@ MOVIE STAR N2: Please welcome S11, presenting… HOME ALONE!
 DIRECTOR N1: Kevin discovered that Christmas isn't about having the entire house to yourself.
 MOVIE STAR N2: It's about having the people you love around you.
 [TECH: Diapositiva 4 · FAMILY]
-[TECH: Sonido de tren]
+[TECH: 02 · Sonido de tren]
 MOVIE STAR N2: {Hand to your ear} Wait… Did you hear that?
 DIRECTOR N1: Our next adventure is about to leave the station!
 
@@ -194,7 +195,7 @@ DIRECTOR N1: No.
 MOVIE STAR N2: A snack bar?
 DIRECTOR N1: Hot chocolate!
 MOVIE STAR N2: I'm in!
-[TECH: Sonido de campana]
+[TECH: 03 · Sonido de campana]
 DIRECTOR N1: {Hand to your ear} Can you hear that bell?
 MOVIE STAR N2: I can!
 DIRECTOR N1: {Point to the audience} Audience, can you hear it too?
@@ -296,11 +297,11 @@ DIRECTOR N1: I think there's only one thing missing… a little celebration!
 MOVIE STAR N2: Of course! Every great Hollywood movie deserves a spectacular finale!
 DIRECTOR N1: So, before the final credits roll, let's turn up the music and celebrate the magic of Christmas!
 MOVIE STAR N2: Ladies and gentlemen, please give a big round of applause to our Jazz Dance Group, performing an incredible CHRISTMAS REMIX!
-[TECH: Diapositiva 15 · CHRISTMAS REMIX · Jazz audio]
+[TECH: Diapositiva 15 · JAZZ CHRISTMAS REMIX · Jazz audio]
 [DANCE JAZZ — off stage, come back after the applause]
 
 # Grand Finale · The Magic of Christmas
-[TECH: Audio de Navidad instrumental]
+[TECH: 04 · Audio de Navidad instrumental]
 MOVIE STAR N2: What an incredible celebration! But… did we finally find our Golden Christmas Star?
 DIRECTOR N1: {Point to the screen} Look!
 [TECH: Diapositiva 16 · GOLDEN CHRISTMAS STAR]
@@ -314,13 +315,13 @@ BOTH: {Point to the audience, hand to your ear} LIGHTS, CAMERA…
 [Audience: CHRISTMAS!]
 BOTH: MERRY CHRISTMAS AND HAPPY NEW YEAR!
 MOVIE STAR N2: And… that's a wrap!
-[TECH: Diapositiva 17 · MERRY CHRISTMAS | THAT'S A WRAP! · Música de cierre]`;
+[TECH: Diapositiva 17 · MERRY CHRISTMAS | THAT'S A WRAP! · 05 · Música de cierre]`;
 const K='hostPrompter.lcc2026';
 const store={get(k){try{return JSON.parse(localStorage.getItem(K)||'{}')[k]}catch(e){return undefined}},set(k,v){try{const o=JSON.parse(localStorage.getItem(K)||'{}');o[k]=v;localStorage.setItem(K,JSON.stringify(o))}catch(e){}}};
 const BOTH=/^(both|ambos|todos|all)$/i;
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=s=>esc(s).replace(/\[([^\]]*)\]/g,'<span class="note">[$1]</span>');
-let chips=[];let src=store.get('src3')||SAMPLE, me=store.get('me'), size=store.get('size')||26, idx=store.get('idx2')||0, items=[], speakers=[];
+let chips=[];let src=store.get('src4')||SAMPLE, me=store.get('me'), size=store.get('size')||26, idx=store.get('idx2')||0, items=[], speakers=[];
 const $=id=>document.getElementById(id);
 function parse(t){
   items=[];speakers=[];
@@ -368,7 +369,7 @@ function go(i,smooth=true){
     const who=it.k==='sec'?'New segment: '+it.t:k==='note'?act(it.t).label:it.who+' is speaking';
     st.textContent=who+(found?(n===1?' · you’re next':` · you’re up in ${n}`):' · no more lines for you');}
 }
-function load(t){src=t;store.set('src3',t);parse(src);render()}
+function load(t){src=t;store.set('src4',t);parse(src);render()}
 $('list').onclick=e=>{if(held){held=false;return}const c=e.target.closest('.cue.me,.cue.both');if(c&&document.body.classList.contains('prac'))c.classList.toggle('rev')};
 
 function serialize(){return items.map(it=>it.k==='sec'?'# '+it.t:it.who?it.who+': '+it.t:it.t).join('\n')}
@@ -382,7 +383,7 @@ function openSheet(i,isNew){eIdx=i;eNew=isNew;const it=items[i]||{k:'cue',who:me
   $('sheet').querySelector('h3').textContent=isNew?'New line':'Edit line';
   $('sheet').classList.add('open');setTimeout(()=>$('eTxt').focus(),50)}
 function closeSheet(){$('sheet').classList.remove('open')}
-function commit(){src=serialize();store.set('src3',src);parse(src);render()}
+function commit(){src=serialize();store.set('src4',src);parse(src);render()}
 $('eSave').onclick=()=>{const w=$('eWho').value,t=$('eTxt').value.trim().replace(/\n+/g,' ');if(!t){closeSheet();return}
   const it=w==='__sec'?{k:'sec',t}:w==='__note'?{k:'cue',who:'',t:'['+t.replace(/^\[|\]$/g,'')+']'}:{k:'cue',who:w,t};
   if(eNew){items.splice(eIdx,0,it);idx=eIdx}else items[eIdx]=it;closeSheet();commit()};
